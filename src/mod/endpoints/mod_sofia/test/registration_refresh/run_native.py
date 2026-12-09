@@ -108,6 +108,8 @@ def run_mode(binary, mode, output):
             finally:
                 (work / "release").touch()
                 stop(process)
+        if process.returncode != 0:
+            raise AssertionError(f"FreeSWITCH exited with status {process.returncode}")
         records = [json.loads(line) for line in (output / "results.jsonl").read_text().splitlines()]
         if not any(row.get("kind") == "passed" and row.get("mode") == mode for row in records):
             raise AssertionError(f"Missing successful {mode} wire result")
