@@ -1926,7 +1926,6 @@ uint8_t sofia_reg_handle_register_token(nua_t *nua, sofia_profile_t *profile, nu
 		const char *realm = reg_host;
 		char *url = NULL;
 		char *contact = NULL;
-		char *registration_delete_sql = NULL;
 		switch_bool_t update_registration = SWITCH_FALSE;
 
 		if (auth_params) {
@@ -1946,12 +1945,7 @@ uint8_t sofia_reg_handle_register_token(nua_t *nua, sofia_profile_t *profile, nu
 				sql = switch_mprintf("delete from sip_registrations where sip_user='%q' and sip_host='%q'", to_user, reg_host);
 			}
 
-			if (multi_reg) {
-				sofia_glue_execute_sql_now(profile, &sql, SWITCH_TRUE);
-			} else {
-				registration_delete_sql = sql;
-				sql = NULL;
-			}
+			sofia_glue_execute_sql_now(profile, &sql, SWITCH_TRUE);
 		} else {
 			char buf[32] = "";
 
@@ -2037,14 +2031,7 @@ uint8_t sofia_reg_handle_register_token(nua_t *nua, sofia_profile_t *profile, nu
 								 force_ping, to_user, username, reg_host, contact_str);
 		}
 
-		if (registration_delete_sql) {
-			switch_mutex_lock(profile->dbh_mutex);
-			sofia_glue_execute_sql_now(profile, &registration_delete_sql, SWITCH_TRUE);
-			if (sql) {
-				sofia_glue_execute_sql_now(profile, &sql, SWITCH_TRUE);
-			}
-			switch_mutex_unlock(profile->dbh_mutex);
-		} else if (sql) {
+		if (sql) {
 			sofia_glue_execute_sql_now(profile, &sql, SWITCH_TRUE);
 		}
 
