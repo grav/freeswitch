@@ -1,0 +1,39 @@
+<document type="freeswitch/xml">
+  <section name="configuration">
+    <configuration name="logfile.conf"><profiles><profile name="default"><settings><param name="logfile" value="@LOG_FILE@"/></settings><mappings><map name="all" value="debug,info,notice,warning,err,crit,alert"/></mappings></profile></profiles></configuration>
+    <configuration name="switch.conf"><settings><param name="loglevel" value="debug"/></settings></configuration>
+    <configuration name="modules.conf"><modules>
+      <load module="mod_logfile"/>
+      <load module="mod_event_socket"/>
+      <load module="mod_commands"/>
+      <load module="mod_dptools"/>
+      <load module="mod_sofia"/>
+    </modules></configuration>
+    <configuration name="event_socket.conf"><settings>
+      <param name="listen-ip" value="127.0.0.1"/>
+      <param name="listen-port" value="18021"/>
+      <param name="password" value="acceptance-token"/>
+      <param name="apply-inbound-acl" value="test-network"/>
+    </settings></configuration>
+    <configuration name="acl.conf"><network-lists><list name="test-network" default="deny"><node type="allow" cidr="127.0.0.1/32"/></list></network-lists></configuration>
+    <configuration name="sofia.conf"><profiles><profile name="test"><settings>
+      <param name="sip-ip" value="127.0.0.1"/>
+      <param name="rtp-ip" value="127.0.0.1"/>
+      <param name="sip-port" value="16060"/>
+      <param name="wss-binding" value="127.0.0.1:17443"/>
+      <param name="tls-cert-dir" value="@CERT_DIR@"/>
+      <param name="auth-calls" value="true"/>
+      <param name="rfc-5626" value="true"/>
+      <param name="force-register-domain" value="test.local"/>
+      <param name="force-register-db-domain" value="test.local"/>
+      <param name="inbound-codec-prefs" value="PCMU"/>
+      <param name="outbound-codec-prefs" value="PCMU"/>
+    </settings></profile></profiles></configuration>
+  </section>
+  <section name="directory"><domain name="test.local">
+    <params><param name="dial-string" value="{presence_id=${dialed_user}@${dialed_domain}}${sofia_contact(${dialed_user}@${dialed_domain})}"/></params>
+    <groups><group name="default"><users><user id="web-00000000-0000-4000-8000-000000000001-00000000-0000-4000-8000-000000000002">
+      <params><param name="password" value="isolated-registration-test"/></params>
+    </user></users></group></groups>
+  </domain></section>
+</document>

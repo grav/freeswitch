@@ -127,7 +127,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results-${{ github.sha }}-${{ github.run_number }}-${{ inputs.current-group }}-of-${{ inputs.total-groups }}
-          path: ${{ inputs.working-directory }}/logs
+          path: |
+            ${{ inputs.working-directory }}/logs
+            /tmp/freeswitch-registration-results-*/
           if-no-files-found: ignore
           compression-level: 9
 
