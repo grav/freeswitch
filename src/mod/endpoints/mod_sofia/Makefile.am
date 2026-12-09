@@ -44,7 +44,23 @@ test_sipp_based_tests_LDFLAGS = $(AM_LDFLAGS) -avoid-version -no-undefined $(fre
 test_sipp_based_tests_LDADD = libsofiamod.la $(SOFIA_SIP_LIBS)
 
 TESTS = test/test_sofia_funcs.sh test/test_nuafail test/test_603plus
+if ISLINUX
+TESTS += test/test_registration_refresh.sh
+endif
+
+.PHONY: print_registration_test_binary
+print_registration_test_binary:
+	@printf '%s\n' '$(bindir)/freeswitch'
 #TESTS += test/test_run_sipp.sh
+
+EXTRA_DIST = test/test_registration_refresh.sh \
+	test/registration_refresh/README.md \
+	test/registration_refresh/check_replacement.py \
+	test/registration_refresh/freeswitch.xml \
+	test/registration_refresh/pause_registration.c \
+	test/registration_refresh/run_native.py \
+	test/registration_refresh/test_pause_registration.py \
+	test/registration_refresh/wire_client.py
 
 if ISMAC
 mod_sofia_la_LDFLAGS += -framework CoreFoundation -framework SystemConfiguration
