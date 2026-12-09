@@ -129,7 +129,18 @@ jobs:
           name: test-results-${{ github.sha }}-${{ github.run_number }}-${{ inputs.current-group }}-of-${{ inputs.total-groups }}
           path: |
             ${{ inputs.working-directory }}/logs
+            ${{ inputs.working-directory }}/../../config.log
+            ${{ inputs.working-directory }}/../../libs/srtp/config.log
             /tmp/freeswitch-registration-results-*/
+          if-no-files-found: ignore
+          compression-level: 9
+
+      - name: Upload registration refresh results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registration-refresh-${{ github.sha }}-${{ github.run_number }}-${{ inputs.current-group }}
+          path: /tmp/freeswitch-registration-results-*/
           if-no-files-found: ignore
           compression-level: 9
 
